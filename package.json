@@ -1,0 +1,37 @@
+{
+  "name": "wowdash",
+  "version": "1.0.0",
+  "description": "WowDash - Symfony - Multipurpose Admin Dashboard Template",
+  "created": "December 2024",
+  "main": "app.js",
+  "scripts": {
+    "start": "nodemon app.js",
+    "dev": "nodemon app.js",
+    "seed": "node scripts/seedDatabase.js",
+    "seed:roles": "node scripts/seedRolesAndPermissions.js",
+    "seed:leads": "node scripts/seedLeadsAndContacts.js",
+    "fix:permissions": "node scripts/fixUserPermissions.js",
+    "fix:all-permissions": "node scripts/fixAllUserPermissions.js",
+    "check:permissions": "node scripts/checkUserPermissions.js",
+    "seed:section-types": "node scripts/seedSectionTypes.js"
+  },
+  "author": "Pixcels Themes",
+  "license": "ISC",
+  "devDependencies": {
+    "nodemon": "^3.1.10"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "connect-mongo": "^5.1.0",
+    "dotenv": "^17.2.3",
+    "ejs": "^3.1.9",
+    "express": "^4.19.2",
+    "express-ejs-layouts": "^2.5.1",
+    "express-session": "^1.18.0",
+    "express-validator": "^7.0.1",
+    "mongoose": "^8.1.0",
+    "multer": "^2.0.2",
+    "nodemailer": "^6.9.8",
+    "path": "^0.12.7"
+  }
+}

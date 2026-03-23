@@ -1,0 +1,1114 @@
+<div class="row gy-4">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Create New User</h5>
+            </div>
+            <div class="card-body p-24">
+                <form id="addUserForm" class="d-flex flex-column gap-20" onsubmit="return false;">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Full Name <span
+                                    class="text-danger-600">*</span></label>
+                            <input type="text" name="fullName" id="fullNameInput" class="form-control" placeholder="Enter Full Name"
+                                required autocomplete="off" maxlength="50" pattern="[A-Za-z0-9\s]+" title="Only letters and spaces allowed">
+                            <small class="text-muted d-block">Maximum 50 characters (letters only)</small>
+                            <div class="invalid-feedback"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Email <span class="text-danger-600">*</span></label>
+                            <input type="email" name="email" class="form-control" placeholder="Enter email address"
+                                required autocomplete="off">
+                            <div class="invalid-feedback">Valid email is required</div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Password <span
+                                    class="text-danger-600">*</span></label>
+                            <div class="position-relative">
+                                <input type="password" name="password" id="password" class="form-control"
+                                    placeholder="Enter password" required minlength="8" maxlength="24" autocomplete="new-password">
+                                <button type="button"
+                                    class="btn btn-sm position-absolute end-0 top-50 translate-middle-y me-2"
+                                    style="background: none; border: 1px solid #ddd; z-index: 10; padding: 2px 6px;"
+                                    onclick="
+                                    var field = document.getElementById('password');
+                                    var btn = this;
+                                    if (field.type === 'password') {
+                                        field.type = 'text';
+                                        btn.innerHTML = '👁️‍🗨️';
+                                    } else {
+                                        field.type = 'password';
+                                        btn.innerHTML = '👁️';
+                                    }
+                                ">👁️</button>
+                            </div>
+                            <small class="text-muted d-block">8-24 characters with uppercase, lowercase, number &
+                                special character @$!%*?&</small>
+                            <div class="invalid-feedback"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Confirm Password <span
+                                    class="text-danger-600">*</span></label>
+                            <div class="position-relative">
+                                <input type="password" name="confirmPassword" id="confirmPassword" class="form-control"
+                                    placeholder="Confirm password" required minlength="8" maxlength="24" autocomplete="new-password">
+                                <button type="button"
+                                    class="btn btn-sm position-absolute end-0 top-50 translate-middle-y me-2"
+                                    style="background: none; border: 1px solid #ddd; z-index: 10; padding: 2px 6px;"
+                                    onclick="
+                                    var field = document.getElementById('confirmPassword');
+                                    var btn = this;
+                                    if (field.type === 'password') {
+                                        field.type = 'text';
+                                        btn.innerHTML = '👁️‍🗨️';
+                                    } else {
+                                        field.type = 'password';
+                                        btn.innerHTML = '👁️';
+                                    }
+                                ">👁️</button>
+                            </div>
+                            <small class="text-muted d-block">Re-enter your password</small>
+                            <div class="invalid-feedback"></div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Select Role <span
+                                    class="text-danger-600">*</span></label>
+                            <select name="role" class="form-select" required>
+                                <option value="">Select Role</option>
+                                <% if (typeof roles !=='undefined' && roles.length> 0) { %>
+                                    <% roles.forEach(role=> { %>
+                                        <option value="<%= role._id %>">
+                                            <%= role.name %>
+                                        </option>
+                                        <% }); %>
+                                            <% } %>
+                            </select>
+                            <div class="invalid-feedback">Please select a role</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Phone<span class="text-danger-600">*</span></label>
+                            <input type="tel" name="phone" class="form-control" placeholder="Enter phone number"
+                                required minlength="6" maxlength="15" pattern="[0-9]{6,15}">
+                            <small class="text-muted d-block">6 to 15 digits only</small>
+                            <div class="invalid-feedback"></div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-12">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <label class="form-label fw-semibold mb-0">Sidebar Access Permissions</label>
+                            <div class="permission-actions">
+                                <button type="button" class="btn btn-sm btn-primary" onclick="selectAllPermissions()">
+                                    <i class="ri-checkbox-multiple-line me-1"></i> Select All
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary"
+                                    onclick="deselectAllPermissions()">
+                                    <i class="ri-checkbox-multiple-blank-line  me-1"></i> Deselect All
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="permissions-container">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="permission-card">
+                                        <label class="permission-checkbox">
+                                            <input type="checkbox" name="permissions[]" value="dashboard"
+                                                id="perm_dashboard">
+                                            <span class="checkmark"></span>
+                                            <span class="permission-label">Dashboard</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="permission-card">
+                                        <label class="permission-checkbox">
+                                            <input type="checkbox" name="permissions[]" value="users" id="perm_users">
+                                            <span class="checkmark"></span>
+                                            <span class="permission-label">Users Management</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="permission-card">
+                                        <label class="permission-checkbox">
+                                            <input type="checkbox" name="permissions[]" value="cms" id="perm_cms">
+                                            <span class="checkmark"></span>
+                                            <span class="permission-label">Website Page Master</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="permission-card">
+                                        <label class="permission-checkbox">
+                                            <input type="checkbox" name="permissions[]" value="content"
+                                                id="perm_content">
+                                            <span class="checkmark"></span>
+                                            <span class="permission-label">Content Management</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="permission-card">
+                                        <label class="permission-checkbox">
+                                            <input type="checkbox" name="permissions[]" value="menu" id="perm_menu">
+                                            <span class="checkmark"></span>
+                                            <span class="permission-label">Menu Management</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="permission-card">
+                                        <label class="permission-checkbox">
+                                            <input type="checkbox" name="permissions[]" value="media" id="perm_media">
+                                            <span class="checkmark"></span>
+                                            <span class="permission-label">Media</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="permission-card">
+                                        <label class="permission-checkbox">
+                                            <input type="checkbox" name="permissions[]" value="seo" id="perm_seo">
+                                            <span class="checkmark"></span>
+                                            <span class="permission-label">SEO Management</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="permission-card">
+                                        <label class="permission-checkbox">
+                                            <input type="checkbox" name="permissions[]" value="ads" id="perm_ads">
+                                            <span class="checkmark"></span>
+                                            <span class="permission-label">Ads Management</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="permission-card">
+                                        <label class="permission-checkbox">
+                                            <input type="checkbox" name="permissions[]" value="leads" id="perm_leads">
+                                            <span class="checkmark"></span>
+                                            <span class="permission-label">Leads Management</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <!-- <div class="col-md-6">
+                                    <div class="permission-card">
+                                        <label class="permission-checkbox">
+                                            <input type="checkbox" name="permissions[]" value="blog" id="perm_blog">
+                                            <span class="checkmark"></span>
+                                            <span class="permission-label">Resources & Publications</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="permission-card">
+                                        <label class="permission-checkbox">
+                                            <input type="checkbox" name="permissions[]" value="subscribers" id="perm_subscribers">
+                                            <span class="checkmark"></span>
+                                            <span class="permission-label">Subscribed Users</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="permission-card">
+                                        <label class="permission-checkbox">
+                                            <input type="checkbox" name="permissions[]" value="events" id="perm_events">
+                                            <span class="checkmark"></span>
+                                            <span class="permission-label">Events Management</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="permission-card">
+                                        <label class="permission-checkbox">
+                                            <input type="checkbox" name="permissions[]" value="forms" id="perm_forms">
+                                            <span class="checkmark"></span>
+                                            <span class="permission-label">Forms & Enquiries</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="permission-card">
+                                        <label class="permission-checkbox">
+                                            <input type="checkbox" name="permissions[]" value="reports" id="perm_reports">
+                                            <span class="checkmark"></span>
+                                            <span class="permission-label">Reports & Analytics</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="permission-card">
+                                        <label class="permission-checkbox">
+                                            <input type="checkbox" name="permissions[]" value="settings" id="perm_settings">
+                                            <span class="checkmark"></span>
+                                            <span class="permission-label">Site Settings</span>
+                                        </label>
+                                    </div>
+                                </div> -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-3 mt-4 pt-3 border-top">
+                        <button type="button" class="btn btn-sm  btn-outline-secondary" onclick="window.history.back()">
+                            <i class="ri-close-line me-1"></i> Cancel
+                        </button>
+                        <button type="button" class="btn btn-sm btn-primary" onclick="submitUserForm()">
+                            <span class="btn-text">
+                                <i class="ri-user-add-line me-1"></i> Create User
+                            </span>
+                            <span class="btn-spinner d-none">
+                                <span class="spinner-border spinner-border-sm" role="status"></span>
+                            </span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<% script=` <style>
+    .permission-card {
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 10px;
+    background: #f9fafb;
+    transition: all 0.2s ease;
+    }
+
+    .permission-card:hover {
+    border-color: #d1d5db;
+    background: #f3f4f6;
+    }
+
+    .permission-checkbox {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    margin: 0;
+    }
+
+    .permission-checkbox input[type="checkbox"] {
+    margin-right: 8px;
+    transform: scale(1.1);
+    }
+
+    .permission-label {
+    font-weight: 500;
+    color: #374151;
+    user-select: none;
+    }
+
+    .permission-checkbox input[type="checkbox"]:checked + .checkmark + .permission-label {
+    color: #dc3545;
+    }
+
+    .permissions-container .row {
+    margin: 0;
+    }
+
+    .permissions-container .col-md-6 {
+    padding: 5px;
+    }
+
+    /* Password toggle button styles */
+    .position-relative .btn {
+    z-index: 10 !important;
+    cursor: pointer !important;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 4px 8px !important;
+    width: auto !important;
+    height: auto !important;
+    }
+
+    .position-relative .btn:hover {
+    background: rgba(0,0,0,0.1) !important;
+    border-radius: 4px;
+    }
+
+    .position-relative .btn:focus {
+    outline: 2px solid #007bff;
+    outline-offset: 2px;
+    }
+
+    .position-relative .btn i {
+    font-size: 18px !important;
+    color: #6b7280 !important;
+    pointer-events: none;
+    }
+
+    #togglePasswordBtn, #toggleConfirmPasswordBtn {
+    right: 8px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    }
+    </style>
+    <script>
+        // Simple password toggle function
+        function togglePasswordField(fieldId) {
+            console.log('Toggle called for:', fieldId);
+            const field = document.getElementById(fieldId);
+            const toggleText = document.getElementById(fieldId + '-icon');
+
+            console.log('Field found:', field);
+            console.log('Toggle text found:', toggleText);
+
+            if (field && toggleText) {
+                console.log('Current field type:', field.type);
+                if (field.type === 'password') {
+                    field.type = 'text';
+                    toggleText.innerHTML = 'HIDE';
+                    console.log('Password shown');
+                } else {
+                    field.type = 'password';
+                    toggleText.innerHTML = 'SHOW';
+                    console.log('Password hidden');
+                }
+            } else {
+                console.error('Field or toggle text not found!');
+                showToast('Toggle not working - check console', 'error');
+            }
+        }
+
+        // Select/Deselect all permissions
+        function selectAllPermissions() {
+            console.log('Select All clicked');
+            const checkboxes = document.querySelectorAll('input[name="permissions[]"]');
+            console.log('Found checkboxes:', checkboxes.length);
+            checkboxes.forEach(cb => {
+                cb.checked = true;
+                console.log('Checked:', cb.value);
+            });
+        }
+
+        function deselectAllPermissions() {
+            console.log('Deselect All clicked');
+            const checkboxes = document.querySelectorAll('input[name="permissions[]"]');
+            console.log('Found checkboxes:', checkboxes.length);
+            checkboxes.forEach(cb => {
+                cb.checked = false;
+                console.log('Unchecked:', cb.value);
+            });
+        }
+
+        // Direct submit function (called by button onclick)
+        async function submitUserForm() {
+            console.log('Direct submit function called');
+            const addUserForm = document.getElementById('addUserForm');
+
+            if (!addUserForm) {
+                console.error('Form not found!');
+                return;
+            }
+
+            // Get form data
+            const formData = new FormData(addUserForm);
+
+            // Validate form - show only first error for better UX
+            const validationErrors = validateForm(formData);
+            if (validationErrors.length > 0) {
+                // Show only the first error to match form field order
+                showToast(validationErrors[0], 'error');
+                return;
+            }
+
+            const userData = {};
+
+            // Get basic form fields
+            userData.fullName = formData.get('fullName');
+            userData.email = formData.get('email');
+            userData.password = formData.get('password');
+            userData.confirmPassword = formData.get('confirmPassword');
+            userData.role = formData.get('role');
+            userData.phone = formData.get('phone');
+
+            // Get selected permissions
+            const permissions = [];
+            const permissionCheckboxes = addUserForm.querySelectorAll('input[name="permissions[]"]:checked');
+            permissionCheckboxes.forEach(checkbox => {
+                permissions.push(checkbox.value);
+            });
+
+            if (permissions.length > 0) {
+                userData.customPermissions = permissions;
+            }
+
+            console.log('User data:', userData);
+
+            // Show loading state
+            const submitBtn = addUserForm.querySelector('button[onclick="submitUserForm()"]');
+            const btnText = submitBtn.querySelector('.btn-text');
+            const btnSpinner = submitBtn.querySelector('.btn-spinner');
+
+            submitBtn.disabled = true;
+            btnText.classList.add('d-none');
+            btnSpinner.classList.remove('d-none');
+
+            try {
+                const response = await fetch('/api/users', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(userData)
+                });
+
+                const result = await response.json();
+                console.log('Response:', result);
+
+                if (response.ok && result.success) {
+                    // Clear the form first
+                    addUserForm.reset();
+
+                    // Show success toast
+                    showToast('🎉 User created successfully!', 'success');
+
+                    // Reset button state
+                    submitBtn.disabled = false;
+                    btnText.classList.remove('d-none');
+                    btnSpinner.classList.add('d-none');
+
+                    // Redirect after longer delay to see toast
+                    setTimeout(() => {
+                        window.location.href = '/roles/roles-management';
+                    }, 3000);
+                } else {
+                    // Show error toast for API validation errors
+                    if (result.errors && Array.isArray(result.errors)) {
+                        result.errors.forEach(error => {
+                            showToast(error.message, 'error');
+                        });
+                    } else {
+                        const errorMessage = result.message || 'Failed to create user';
+                        showToast(errorMessage, 'error');
+                    }
+                    submitBtn.disabled = false;
+                    btnText.classList.remove('d-none');
+                    btnSpinner.classList.add('d-none');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('An error occurred while creating the user', 'error');
+                submitBtn.disabled = false;
+                btnText.classList.remove('d-none');
+                btnSpinner.classList.add('d-none');
+            }
+        }
+
+        // Validate form fields in the order they appear in the form
+        function validateForm(formData) {
+            const errors = [];
+
+            // 1. Validate full name (first field)
+            const fullName = formData.get('fullName');
+            if (!fullName || fullName.trim().length < 2) {
+                errors.push('Full name must be at least 2 characters long');
+                return errors; // Return immediately to show first error
+            } else if (fullName.trim().length > 50) {
+                errors.push('Full name must not exceed 50 characters');
+                return errors;
+            }
+
+            // 2. Validate email (second field)
+            const email = formData.get('email');
+            const trimmedEmail = email ? email.trim() : '';
+            // Simple email validation - just check for @ and . with reasonable length
+            const isValidEmail = trimmedEmail && trimmedEmail.includes('@') && trimmedEmail.includes('.') && trimmedEmail.length > 5;
+            if (!isValidEmail) {
+                errors.push('Please enter a valid email address');
+                return errors;
+            }
+
+            // 3. Validate password (third field)
+            const password = formData.get('password');
+            if (!password || password.length < 8) {
+                errors.push('Password must be at least 8 characters long');
+                return errors;
+            } else {
+                const hasLowercase = /[a-z]/.test(password);
+                const hasUppercase = /[A-Z]/.test(password);
+                const hasNumber = /[0-9]/.test(password);
+                const hasSpecialChar = /[@$!%*?&]/.test(password);
+
+                if (!hasLowercase) {
+                    errors.push('Password must contain at least one lowercase letter');
+                    return errors;
+                }
+                if (!hasUppercase) {
+                    errors.push('Password must contain at least one uppercase letter');
+                    return errors;
+                }
+                if (!hasNumber) {
+                    errors.push('Password must contain at least one number');
+                    return errors;
+                }
+                if (!hasSpecialChar) {
+                    errors.push('Password must contain at least one special character @$!%*?&');
+                    return errors;
+                }
+            }
+
+            // 4. Validate confirm password (fourth field)
+            const confirmPassword = formData.get('confirmPassword');
+            if (password !== confirmPassword) {
+                errors.push('Passwords do not match');
+                return errors;
+            }
+
+            // 5. Validate role selection (fifth field)
+            if (!formData.get('role')) {
+                errors.push('Please select a role');
+                return errors;
+            }
+
+            // 6. Validate phone number (sixth field)
+            const phone = formData.get('phone');
+            const phoneRegex = /^[0-9]{6,15}$/;
+            if (!phone) {
+                errors.push('Phone number is required');
+                return errors;
+            } else if (!phoneRegex.test(phone)) {
+                if (phone.length < 6) {
+                    errors.push('Phone number must be at least 6 digits');
+                } else if (phone.length > 15) {
+                    errors.push('Phone number must not exceed 15 digits');
+                } else {
+                    errors.push('Phone number must contain only digits');
+                }
+                return errors;
+            }
+
+            return errors;
+        }
+
+        // Handle form submission
+        document.addEventListener('DOMContentLoaded', function () {
+            console.log('DOM loaded, looking for form...');
+            const addUserForm = document.getElementById('addUserForm');
+
+            if (addUserForm) {
+                console.log('User form found, attaching submit handler');
+
+                // Block numbers in Full Name field
+                const fullNameInput = document.getElementById('fullNameInput');
+                if (fullNameInput) {
+
+                    // Allow only letters + space on keypress
+                    fullNameInput.addEventListener('keypress', function(e) {
+                        const char = e.key;
+
+                        // Allow letters
+                        if (/^[A-Za-z]$/.test(char)) return;
+
+                        // Allow single space (but not at start or double space)
+                        if (char === ' ') {
+                            if (this.value === '' || this.value.endsWith(' ')) {
+                                e.preventDefault();
+                            }
+                            return;
+                        }
+
+                        e.preventDefault(); // block everything else
+                    });
+
+                    // Clean input on paste/input
+                    /* fullNameInput.addEventListener('input', function() {
+                        let value = this.value;
+
+                        // Remove everything except letters & spaces
+                        value = value.replace(/[^A-Za-z ]+/g, '');
+
+                        // Replace multiple spaces with a single space
+                        value = value.replace(/\s+/g, ' ');
+
+                        // Trim leading & trailing spaces
+                        value = value.trimStart();
+
+                        this.value = value;
+                    }); */
+
+                    // Block paste of invalid characters
+                    fullNameInput.addEventListener('paste', function(e) {
+                        e.preventDefault();
+                        let text = (e.clipboardData || window.clipboardData).getData('text');
+
+                        text = text
+                            .replace(/[^A-Za-z ]+/g, '') // remove invalid chars
+                            .replace(/\s+/g, ' ')        // collapse spaces
+                            .trim();                     // trim ends
+
+                        document.execCommand('insertText', false, text);
+                    });
+                }
+
+                // Remove any existing event listeners
+                addUserForm.onsubmit = null;
+
+                addUserForm.addEventListener('submit', async function (e) {
+                    e.preventDefault();
+                    console.log('User form submitted');
+
+                    // Get form data
+                    const formData = new FormData(addUserForm);
+
+                    // Validate form - show only first error for better UX
+                    const validationErrors = validateForm(formData);
+                    if (validationErrors.length > 0) {
+                        // Show only the first error to match form field order
+                        showToast(validationErrors[0], 'error');
+                        return;
+                    }
+
+                    const userData = {};
+
+                    // Get basic form fields
+                    userData.fullName = formData.get('fullName');
+                    userData.email = formData.get('email');
+                    userData.password = formData.get('password');
+                    userData.confirmPassword = formData.get('confirmPassword');
+                    userData.role = formData.get('role');
+                    userData.phone = formData.get('phone');
+
+                    // Get selected permissions
+                    const permissions = [];
+                    const permissionCheckboxes = addUserForm.querySelectorAll('input[name="permissions[]"]:checked');
+                    permissionCheckboxes.forEach(checkbox => {
+                        permissions.push(checkbox.value);
+                    });
+
+                    if (permissions.length > 0) {
+                        userData.customPermissions = permissions;
+                    }
+
+                    console.log('User data:', userData);
+
+                    // Show loading state
+                    const submitBtn = addUserForm.querySelector('button[type="submit"]');
+                    const btnText = submitBtn.querySelector('.btn-text');
+                    const btnSpinner = submitBtn.querySelector('.btn-spinner');
+
+                    submitBtn.disabled = true;
+                    btnText.classList.add('d-none');
+                    btnSpinner.classList.remove('d-none');
+
+                    try {
+                        console.log('Sending to API:', userData);
+                        const response = await fetch('/api/users', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify(userData)
+                        });
+
+                        const result = await response.json();
+                        console.log('API Response:', result);
+                        console.log('Response status:', response.status);
+
+                        if (response.ok && result.success) {
+                            // Clear the form first
+                            addUserForm.reset();
+
+                            // Show success toast
+                            showToast('🎉 User created successfully!', 'success');
+
+                            // Reset button state
+                            submitBtn.disabled = false;
+                            btnText.classList.remove('d-none');
+                            btnSpinner.classList.add('d-none');
+
+                            // Redirect after longer delay to see toast
+                            setTimeout(() => {
+                                window.location.href = '/roles/roles-management';
+                            }, 3000);
+                        } else {
+                            // Show error toast for API validation errors
+                            if (result.errors && Array.isArray(result.errors)) {
+                                result.errors.forEach(error => {
+                                    showToast(error.message, 'error');
+                                });
+                            } else {
+                                const errorMessage = result.message || 'Failed to create user';
+                                showToast(errorMessage, 'error');
+                            }
+                            submitBtn.disabled = false;
+                            btnText.classList.remove('d-none');
+                            btnSpinner.classList.add('d-none');
+                        }
+                    } catch (error) {
+                        console.error('Error:', error);
+                        showToast('An error occurred while creating the user', 'error');
+                        submitBtn.disabled = false;
+                        btnText.classList.remove('d-none');
+                        btnSpinner.classList.add('d-none');
+                    }
+                });
+            } else {
+                console.error('User form not found!');
+            }
+        });
+
+        // Enhanced toast notification function
+        function showToast(message, type = 'info') {            
+            // Remove any existing toasts first
+            const existingToasts = document.querySelectorAll('.custom-toast');
+            existingToasts.forEach(toast => toast.remove());
+
+            // Create toast element
+            const toast = document.createElement('div');
+            const alertType = type === 'error' ? 'danger' : type === 'success' ? 'success' : 'info';
+            toast.className = 'alert alert-' + alertType + ' position-fixed shadow-lg custom-toast';
+            toast.style.cssText = 'top: 80px; right: 20px; z-index: 999999; min-width: 400px; max-width: 600px; border-radius: 12px; font-size: 16px; padding: 20px; border: 2px solid;';
+
+            // Set border color based on type
+            if (type === 'success') {
+                toast.style.borderColor = '#28a745';
+                toast.style.backgroundColor = '#d4edda';
+                toast.style.color = '#155724';
+            } else if (type === 'error') {
+                toast.style.borderColor = '#dc3545';
+                toast.style.backgroundColor = '#f8d7da';
+                toast.style.color = '#721c24';
+            }
+
+            const iconEmoji = type === 'error' ? '❌' : type === 'success' ? '✅' : 'ℹ️';
+            toast.innerHTML = '<div class="d-flex align-items-center">' +
+                '<span style="font-size: 24px; margin-right: 12px;">' + iconEmoji + '</span>' +
+                '<span style="font-weight: 600; flex-grow: 1;">' + message + '</span>' +
+                '<button type="button" style="background: none; border: none; font-size: 20px; cursor: pointer; margin-left: 10px;" onclick="this.parentElement.parentElement.remove()">×</button>' +
+                '</div>';
+
+            document.body.appendChild(toast);
+
+            // Add entrance animation
+            toast.style.transform = 'translateX(100%)';
+            toast.style.transition = 'transform 0.3s ease-out';
+            setTimeout(() => {
+                toast.style.transform = 'translateX(0)';
+            }, 10);
+
+            // Auto remove after duration based on type
+            const duration = type === 'success' ? 4000 : 6000;
+            setTimeout(() => {
+                if (toast.parentElement) {
+                    toast.style.transform = 'translateX(100%)';
+                    setTimeout(() => toast.remove(), 300);
+                }
+            }, duration);
+        }
+    </script>
+    ` %>
+
+    <script>
+        // Global Select/Deselect all permissions functions
+        function selectAllPermissions() {
+            console.log('Select All clicked');
+            const checkboxes = document.querySelectorAll('input[name="permissions[]"]');
+            console.log('Found checkboxes:', checkboxes.length);
+            checkboxes.forEach(cb => {
+                cb.checked = true;
+                console.log('Checked:', cb.value);
+            });
+        }
+
+        function deselectAllPermissions() {
+            console.log('Deselect All clicked');
+            const checkboxes = document.querySelectorAll('input[name="permissions[]"]');
+            console.log('Found checkboxes:', checkboxes.length);
+            checkboxes.forEach(cb => {
+                cb.checked = false;
+                console.log('Unchecked:', cb.value);
+            });
+        }
+
+        // Global toast notification function
+        function showToast(message, type = 'info') {
+            console.log("showtoast called");
+            // Remove any existing toasts first
+            const existingToasts = document.querySelectorAll('.custom-toast');
+            existingToasts.forEach(toast => toast.remove());
+
+            // Create toast element
+            const toast = document.createElement('div');
+            const alertType = type === 'error' ? 'danger' : type === 'success' ? 'success' : 'info';
+            toast.className = 'alert alert-' + alertType + ' position-fixed shadow-lg custom-toast';
+            toast.style.cssText = 'top: 80px; right: 20px; z-index: 999999; min-width: 400px; max-width: 600px; border-radius: 12px; font-size: 16px; padding: 20px; border: 2px solid;';
+
+            // Set border color based on type
+            if (type === 'success') {
+                toast.style.borderColor = '#28a745';
+                toast.style.backgroundColor = '#d4edda';
+                toast.style.color = '#155724';
+            } else if (type === 'error') {
+                toast.style.borderColor = '#dc3545';
+                toast.style.backgroundColor = '#f8d7da';
+                toast.style.color = '#721c24';
+            }
+
+            const iconEmoji = type === 'error' ? '❌' : type === 'success' ? '✅' : 'ℹ️';
+            toast.innerHTML = '<div class="d-flex align-items-center">' +
+                '<span style="font-size: 24px; margin-right: 12px;">' + iconEmoji + '</span>' +
+                '<span style="font-weight: 600; flex-grow: 1;">' + message + '</span>' +
+                '<button type="button" style="background: none; border: none; font-size: 20px; cursor: pointer; margin-left: 10px;" onclick="this.parentElement.parentElement.remove()">×</button>' +
+                '</div>';
+
+            document.body.appendChild(toast);
+
+            // Add entrance animation
+            toast.style.transform = 'translateX(100%)';
+            toast.style.transition = 'transform 0.3s ease-out';
+            setTimeout(() => {
+                toast.style.transform = 'translateX(0)';
+            }, 10);
+
+            // Auto remove after duration based on type
+            const duration = type === 'success' ? 4000 : 6000;
+            setTimeout(() => {
+                if (toast.parentElement) {
+                    toast.style.transform = 'translateX(100%)';
+                    setTimeout(() => toast.remove(), 300);
+                }
+            }, duration);
+        }
+
+        // Real-time password validation - Global
+        let passwordValidationTimeout;
+        function validatePasswordRealtime(password) {
+            clearTimeout(passwordValidationTimeout);
+
+            passwordValidationTimeout = setTimeout(() => {
+                if (!password || password.length === 0) return;
+
+                const errors = [];
+
+                if (password.length < 8) {
+                    errors.push('Password must be at least 8 characters long');
+                }
+
+                if (!/[a-z]/.test(password)) {
+                    errors.push('Password must contain at least one lowercase letter');
+                }
+
+                if (!/[A-Z]/.test(password)) {
+                    errors.push('Password must contain at least one uppercase letter');
+                }
+
+                if (!/[0-9]/.test(password)) {
+                    errors.push('Password must contain at least one number');
+                }
+
+                if (!/[@$!%*?&]/.test(password)) {
+                    errors.push('Password must contain at least one special character @$!%*?&');
+                }
+
+                if (errors.length > 0) {
+                    showToast(errors[0], 'error');
+                }
+            }, 800); // Wait 0.8 seconds after user stops typing
+        }
+
+        // Attach password validation on page load
+        document.addEventListener('DOMContentLoaded', function () {
+            const passwordField = document.getElementById('password');
+            if (passwordField) {
+                passwordField.addEventListener('input', function () {
+                    validatePasswordRealtime(this.value);
+                });
+            }
+        });
+
+        // Global function for form submission - outside EJS template
+        async function submitUserForm() {
+            console.log('Global submitUserForm called');
+
+            const addUserForm = document.getElementById('addUserForm');
+            if (!addUserForm) {
+                showToast('Form not found!', 'error');
+                return;
+            }
+
+            // Get form data
+            const formData = new FormData(addUserForm);
+
+            // Validation in form field order
+            const fullName = formData.get('fullName');
+            const email = formData.get('email');
+            const password = formData.get('password');
+            const confirmPassword = formData.get('confirmPassword');
+            const role = formData.get('role');
+            const phone = formData.get('phone');
+
+            // 1. Full name validation (first field)
+            if (!fullName || fullName.trim().length < 2) {
+                showToast('Full name must be at least 2 characters long', 'error');
+                return;
+            }
+
+            if (fullName.trim().length > 50) {
+                showToast('Full name must not exceed 50 characters', 'error');
+                return;
+            }
+
+            // 2. Email validation (second field)
+            const trimmedEmail = email ? email.trim() : '';
+            // Simple email validation - just check for @ and . with reasonable length
+            const isValidEmail = trimmedEmail && trimmedEmail.includes('@') && trimmedEmail.includes('.') && trimmedEmail.length > 5;
+            if (!isValidEmail) {
+                showErrorAndFocus('Please enter a valid email address', 'email');
+                return;
+            }
+
+            // 3. Password validation (third field)
+            if (!password || password.length < 8) {
+                showToast('Password must be at least 8 characters long', 'error');
+                return;
+            }
+
+            // Additional password complexity checks
+            const hasLowercase = /[a-z]/.test(password);
+            const hasUppercase = /[A-Z]/.test(password);
+            const hasNumber = /[0-9]/.test(password);
+            const hasSpecialChar = /[@$!%*?&]/.test(password);
+
+            if (!hasLowercase) {
+                showToast('Password must contain at least one lowercase letter', 'error');
+                return;
+            }
+            if (!hasUppercase) {
+                showToast('Password must contain at least one uppercase letter', 'error');
+                return;
+            }
+            if (!hasNumber) {
+                showToast('Password must contain at least one number', 'error');
+                return;
+            }
+            if (!hasSpecialChar) {
+                showToast('Password must contain at least one special character @$!%*?&', 'error');
+                return;
+            }
+
+            // 4. Confirm password validation (fourth field)
+            if (password !== confirmPassword) {
+                showToast('Passwords do not match', 'error');
+                return;
+            }
+
+            // 5. Role validation (fifth field)
+            if (!role) {
+                showToast('Please select a role', 'error');
+                return;
+            }
+
+            // 6. Phone number validation (sixth field)
+            const phoneRegex = /^[0-9]{6,15}$/;
+            if (!phone) {
+                showToast('Phone number is required', 'error');
+                return;
+            } else if (!phoneRegex.test(phone)) {
+                if (phone.length < 6) {
+                    showToast('Phone number must be at least 6 digits', 'error');
+                } else if (phone.length > 15) {
+                    showToast('Phone number must not exceed 15 digits', 'error');
+                } else {
+                    showToast('Phone number must contain only digits', 'error');
+                }
+                return;
+            }
+
+            // Prepare user data
+            const userData = {
+                fullName: fullName.trim(),
+                email: email.toLowerCase().trim(),
+                password: password,
+                confirmPassword: confirmPassword,
+                role: role,
+                phone: phone
+            };
+
+            // Get selected permissions
+            const permissions = [];
+            const permissionCheckboxes = addUserForm.querySelectorAll('input[name="permissions[]"]:checked');
+            permissionCheckboxes.forEach(checkbox => {
+                permissions.push(checkbox.value);
+            });
+
+            if (permissions.length > 0) {
+                userData.customPermissions = permissions;
+            }
+
+            console.log('Submitting user data:', userData);
+
+            // Show loading state
+            const submitBtn = document.querySelector('button[onclick="submitUserForm()"]');
+            const btnText = submitBtn.querySelector('.btn-text');
+            const btnSpinner = submitBtn.querySelector('.btn-spinner');
+
+            submitBtn.disabled = true;
+            btnText.classList.add('d-none');
+            btnSpinner.classList.remove('d-none');
+
+            try {
+                const response = await fetch('/api/users', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(userData)
+                });
+
+                const result = await response.json();
+                console.log('API Response:', result);
+
+                if (response.ok && result.success) {
+                    // Success
+                    showToast('🎉 User created successfully!', 'success');
+                    addUserForm.reset();
+
+                    // Reset button state
+                    submitBtn.disabled = false;
+                    btnText.classList.remove('d-none');
+                    btnSpinner.classList.add('d-none');
+
+                    // Redirect after a longer delay to see the toast
+                    setTimeout(() => {
+                        window.location.href = '/roles/roles-management';
+                    }, 2000);
+                } else {
+                    // Error
+                    if (result.errors && Array.isArray(result.errors)) {
+                        result.errors.forEach(error => {
+                            showToast(error.message, 'error');
+                        });
+                    } else {
+                        const errorMessage = result.message || 'Failed to create user';
+                        showToast(errorMessage, 'error');
+                    }
+
+                    // Reset button state
+                    submitBtn.disabled = false;
+                    btnText.classList.remove('d-none');
+                    btnSpinner.classList.add('d-none');
+                }
+            } catch (error) {
+                console.error('Network Error:', error);
+                showToast('Network error occurred while creating user', 'error');
+
+                // Reset button state
+                submitBtn.disabled = false;
+                btnText.classList.remove('d-none');
+                btnSpinner.classList.add('d-none');
+            }
+        }
+    </script>

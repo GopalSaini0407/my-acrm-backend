@@ -1,0 +1,913 @@
+<div class="row gy-4">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-header border-bottom d-flex justify-content-between align-items-center">
+                <h6 class="text-xl mb-0">Add Content</h6>
+            </div>
+            <div class="card-body p-24">
+                <form id="addContentForm" class="d-flex flex-column gap-20">
+                    <div>
+                        <label class="form-label" for="pageId">Select Page: <span
+                                class="text-danger-600">*</span></label>
+                        <select class="form-control border border-neutral-200 radius-8" id="pageId" name="pageId"
+                            required>
+                            <option value="">-- Select a Page --</option>
+                            <% if (typeof pages !=='undefined' && pages.length> 0) { %>
+                                <% pages.forEach(page=> { %>
+                                    <option value="<%= page._id %>">
+                                        <%= page.name %>
+                                    </option>
+                                    <% }) %>
+                                        <% } %>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="form-label">Status: </label>
+                        <select class="form-control border border-neutral-200 radius-8" id="status" name="status">
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                        </select>
+                    </div>
+
+                    <hr class="my-3">
+
+                    <!-- Sections Container -->
+                    <div id="sectionsContainer">
+                        <!-- Sections will be added here dynamically -->
+                    </div>
+
+                    <!-- Add Section Button -->
+                    <div class="text-center">
+                        <button type="button" class="btn btn-outline-primary-600 radius-8" id="addSectionBtn">
+
+                            Add Section
+                        </button>
+                    </div>
+
+                    <hr class="my-3">
+
+                    <button type="submit" class="btn btn-primary-600 radius-8">Submit All Sections</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<% script=` <script>
+    // Add Section Button Click
+    $('#addSectionBtn').on('click', function() {
+        const currentSectionCount = $('.section-block').length + 1;
+        addSection(currentSectionCount);
+    });
+
+    // commeneted out types
+    /*
+    <option value="image-with-text">Image with Text</option>
+    <option value="image-with-list">Image with List</option>
+    <option value="left-heading-image-right-text">Left Heading + Image, Right Text</option>
+    <option value="right-heading-image-left-text">Right Heading + Image, Left Text</option>
+    <option value="hero-section">Hero Section (Left Text + Right Image)</option>
+    <option value="heading-subheading">Heading with Subheading</option>
+    */
+    function addSection(id) {
+        const sectionHtml = \`
+        <div class="section-block border border-neutral-300 radius-8 p-5 mb-4 bg-neutral-50" data-section-id="\${id}">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="text-lg mb-0">Section #\${id}</h6>
+                <button type="button" class="btn btn-sm btn-danger-600 remove-section-btn">
+                    Remove Section
+                </button>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Section Type: <span class="text-danger-600">*</span></label>
+                <select class="form-control border border-neutral-200 radius-8 section-type-select" required>
+                    <option value="">-- Please Select Section --</option>
+                    <option value="hero-section">Hero Section</option>
+                    <option value="three-column-info">Header Section</option>
+                    <option value="call-out-cards">Call Out Section</option>
+                </select>
+            </div>
+
+            <!-- Image with Text Fields -->
+            <div class="image-with-text-fields" style="display: none;">
+                <div class="mb-3">
+                    <label class="form-label">Heading:</label>
+                    <input type="text" class="form-control border border-neutral-200 radius-8 iwt-heading" placeholder="Heading">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Subheading:</label>
+                    <input type="text" class="form-control border border-neutral-200 radius-8 iwt-subheading" placeholder="Subheading">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Text:</label>
+                    <textarea class="form-control border border-neutral-200 radius-8 iwt-text" rows="4" placeholder="Description"></textarea>
+                </div>
+                <div class="form-check mb-3">
+                    <input class="form-check-input iwt-left" type="checkbox" id="iwt-left-\${id}" checked>
+                    <label class="form-check-label" for="iwt-left-\${id}">Image on Left</label>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold text-neutral-900">Upload Image</label>
+                    <div class="upload-image-wrapper">
+                        <div class="uploaded-img-iwt d-none position-relative h-200-px w-100 border input-form-light radius-8 overflow-hidden border-dashed bg-neutral-50">
+                            <button type="button" class="uploaded-img-iwt__remove position-absolute top-0 end-0 z-1 text-2xxl line-height-1 me-8 mt-8 d-flex bg-danger-600 w-40-px h-40-px justify-content-center align-items-center rounded-circle">
+                                <iconify-icon icon="radix-icons:cross-2" class="text-2xl text-white"></iconify-icon>
+                            </button>
+                            <img class="uploaded-img-iwt__preview w-100 h-100 object-fit-cover" src="/images/user.png" alt="image">
+                        </div>
+                        <label class="upload-file-iwt h-200-px w-100 border input-form-light radius-8 overflow-hidden border-dashed bg-neutral-50 bg-hover-neutral-200 d-flex align-items-center flex-column justify-content-center gap-1">
+                            <iconify-icon icon="solar:camera-outline" class="text-xl text-secondary-light"></iconify-icon>
+                            <span class="fw-semibold text-secondary-light">Upload Image</span>
+                            <input type="file" class="upload-file-iwt-input" hidden accept="image/*">
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Image with List Fields -->
+            <div class="image-with-list-fields" style="display: none;">
+                <div class="mb-3">
+                    <label class="form-label">Heading:</label>
+                    <input type="text" class="form-control border border-neutral-200 radius-8 iwl-heading" placeholder="Heading">
+                </div>
+                <div class="form-check mb-3">
+                    <input class="form-check-input iwl-left" type="checkbox" id="iwl-left-\${id}" checked>
+                    <label class="form-check-label" for="iwl-left-\${id}">Image on Left</label>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">List Items:</label>
+                    <div class="iwl-items"></div>
+                    <button type="button" class="btn btn-sm btn-outline-primary-600 radius-8 mt-2 add-iwl-item-btn">Add Item</button>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold text-neutral-900">Upload Image</label>
+                    <div class="upload-image-wrapper">
+                        <div class="uploaded-img-iwl d-none position-relative h-200-px w-100 border input-form-light radius-8 overflow-hidden border-dashed bg-neutral-50">
+                            <button type="button" class="uploaded-img-iwl__remove position-absolute top-0 end-0 z-1 text-2xxl line-height-1 me-8 mt-8 d-flex bg-danger-600 w-40-px h-40-px justify-content-center align-items-center rounded-circle">
+                                <iconify-icon icon="radix-icons:cross-2" class="text-2xl text-white"></iconify-icon>
+                            </button>
+                            <img class="uploaded-img-iwl__preview w-100 h-100 object-fit-cover" src="/images/user.png" alt="image">
+                        </div>
+                        <label class="upload-file-iwl h-200-px w-100 border input-form-light radius-8 overflow-hidden border-dashed bg-neutral-50 bg-hover-neutral-200 d-flex align-items-center flex-column justify-content-center gap-1">
+                            <iconify-icon icon="solar:camera-outline" class="text-xl text-secondary-light"></iconify-icon>
+                            <span class="fw-semibold text-secondary-light">Upload Image</span>
+                            <input type="file" class="upload-file-iwl-input" hidden accept="image/*">
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Heading + Subheading Fields -->
+            <div class="heading-subheading-fields" style="display: none;">
+                <div class="mb-3">
+                    <label class="form-label">Heading:</label>
+                    <input type="text" class="form-control border border-neutral-200 radius-8 hs-heading" placeholder="Heading">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Subheading:</label>
+                    <input type="text" class="form-control border border-neutral-200 radius-8 hs-subheading" placeholder="Subheading">
+                </div>
+                <div class="form-check mb-3">
+                    <input class="form-check-input hs-center" type="checkbox" id="hs-center-\${id}" checked>
+                    <label class="form-check-label" for="hs-center-\${id}">Center Align</label>
+                </div>
+            </div>
+
+            <!-- Left Heading + Image, Right Text Fields -->
+            <div class="left-heading-image-right-text-fields" style="display: none;">
+                <div class="mb-3">
+                    <label class="form-label">Left Heading:</label>
+                    <input type="text" class="form-control border border-neutral-200 radius-8 lhrt-heading" placeholder="Heading">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold text-neutral-900">Upload Left Image</label>
+                    <div class="upload-image-wrapper">
+                        <div class="uploaded-img-lhrt d-none position-relative h-200-px w-100 border input-form-light radius-8 overflow-hidden border-dashed bg-neutral-50">
+                            <button type="button" class="uploaded-img-lhrt__remove position-absolute top-0 end-0 z-1 text-2xxl line-height-1 me-8 mt-8 d-flex bg-danger-600 w-40-px h-40-px justify-content-center align-items-center rounded-circle">
+                                <iconify-icon icon="radix-icons:cross-2" class="text-2xl text-white"></iconify-icon>
+                            </button>
+                            <img class="uploaded-img-lhrt__preview w-100 h-100 object-fit-cover" src="/images/user.png" alt="image">
+                        </div>
+                        <label class="upload-file-lhrt h-200-px w-100 border input-form-light radius-8 overflow-hidden border-dashed bg-neutral-50 bg-hover-neutral-200 d-flex align-items-center flex-column justify-content-center gap-1">
+                            <iconify-icon icon="solar:camera-outline" class="text-xl text-secondary-light"></iconify-icon>
+                            <span class="fw-semibold text-secondary-light">Upload Image</span>
+                            <input type="file" class="upload-file-lhrt-input" hidden accept="image/*">
+                        </label>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Right Text:</label>
+                    <textarea class="form-control border border-neutral-200 radius-8 lhrt-right-text" rows="4" placeholder="Text"></textarea>
+                </div>
+            </div>
+
+            <!-- Right Heading + Image, Left Text Fields -->
+            <div class="right-heading-image-left-text-fields" style="display: none;">
+                <div class="mb-3">
+                    <label class="form-label">Right Heading:</label>
+                    <input type="text" class="form-control border border-neutral-200 radius-8 rhlt-heading" placeholder="Heading">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold text-neutral-900">Upload Right Image</label>
+                    <div class="upload-image-wrapper">
+                        <div class="uploaded-img-rhlt d-none position-relative h-200-px w-100 border input-form-light radius-8 overflow-hidden border-dashed bg-neutral-50">
+                            <button type="button" class="uploaded-img-rhlt__remove position-absolute top-0 end-0 z-1 text-2xxl line-height-1 me-8 mt-8 d-flex bg-danger-600 w-40-px h-40-px justify-content-center align-items-center rounded-circle">
+                                <iconify-icon icon="radix-icons:cross-2" class="text-2xl text-white"></iconify-icon>
+                            </button>
+                            <img class="uploaded-img-rhlt__preview w-100 h-100 object-fit-cover" src="/images/user.png" alt="image">
+                        </div>
+                        <label class="upload-file-rhlt h-200-px w-100 border input-form-light radius-8 overflow-hidden border-dashed bg-neutral-50 bg-hover-neutral-200 d-flex align-items-center flex-column justify-content-center gap-1">
+                            <iconify-icon icon="solar:camera-outline" class="text-xl text-secondary-light"></iconify-icon>
+                            <span class="fw-semibold text-secondary-light">Upload Image</span>
+                            <input type="file" class="upload-file-rhlt-input" hidden accept="image/*">
+                        </label>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Left Text:</label>
+                    <textarea class="form-control border border-neutral-200 radius-8 rhlt-left-text" rows="4" placeholder="Text"></textarea>
+                </div>
+            </div>
+
+            <!-- Hero Section Fields -->
+            <div class="hero-section-fields" style="display: none;">
+                <div class="mb-3">
+                    <label class="form-label">Heading: <span class="text-danger-600">*</span></label>
+                    <input type="text" class="form-control border border-neutral-200 radius-8 hero-heading"
+                        placeholder="Enter main heading">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Paragraph:</label>
+                    <textarea class="form-control border border-neutral-200 radius-8 hero-paragraph" rows="4"
+                        placeholder="Enter description text"></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Call-to-Action Buttons:</label>
+                    <div class="cta-container">
+                        <!-- CTAs will be added here -->
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-primary-600 radius-8 mt-2 add-cta-btn">
+                        Add CTA Button
+                    </button>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold text-neutral-900">Upload Hero Image</label>
+                    <div class="upload-image-wrapper">
+                        <div
+                            class="uploaded-img-hero d-none position-relative h-200-px w-100 border input-form-light radius-8 overflow-hidden border-dashed bg-neutral-50">
+                            <button type="button"
+                                class="uploaded-img-hero__remove position-absolute top-0 end-0 z-1 text-2xxl line-height-1 me-8 mt-8 d-flex bg-danger-600 w-40-px h-40-px justify-content-center align-items-center rounded-circle">
+                                <iconify-icon icon="radix-icons:cross-2" class="text-2xl text-white"></iconify-icon>
+                            </button>
+                            <img class="uploaded-img-hero__preview w-100 h-100 object-fit-cover" src="/images/user.png"
+                                alt="image">
+                        </div>
+                        <label
+                            class="upload-file-hero h-200-px w-100 border input-form-light radius-8 overflow-hidden border-dashed bg-neutral-50 bg-hover-neutral-200 d-flex align-items-center flex-column justify-content-center gap-1">
+                            <iconify-icon icon="solar:camera-outline" class="text-xl text-secondary-light"></iconify-icon>
+                            <span class="fw-semibold text-secondary-light">Upload Hero Image</span>
+                            <input type="file" class="upload-file-hero-input" hidden accept="image/*">
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Three Column Info Fields -->
+            <div class="three-column-fields" style="display: none;">
+                <div class="mb-3">
+                    <label class="form-label">Section Heading:</label>
+                    <input type="text" class="form-control border border-neutral-200 radius-8 tci-heading" placeholder="Main Heading">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Section Sub-heading:</label>
+                    <input type="text" class="form-control border border-neutral-200 radius-8 tci-subheading" placeholder="Sub-heading">
+                </div>
+                <!-- <div class="form-check mb-3">
+                    <input class="form-check-input tci-image-left" type="checkbox" id="tci-image-left-\${id}" checked>
+                    <label class="form-check-label" for="tci-image-left-\${id}">Image on Left</label>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold text-neutral-900">Upload Section Image</label>
+                    <div class="upload-image-wrapper">
+                        <div class="uploaded-img-tci d-none position-relative h-200-px w-100 border input-form-light radius-8 overflow-hidden border-dashed bg-neutral-50">
+                            <button type="button" class="uploaded-img-tci__remove position-absolute top-0 end-0 z-1 text-2xxl line-height-1 me-8 mt-8 d-flex bg-danger-600 w-40-px h-40-px justify-content-center align-items-center rounded-circle">
+                                <iconify-icon icon="radix-icons:cross-2" class="text-2xl text-white"></iconify-icon>
+                            </button>
+                            <img class="uploaded-img-tci__preview w-100 h-100 object-fit-cover" src="/images/user.png" alt="image">
+                        </div>
+                        <label class="upload-file-tci h-200-px w-100 border input-form-light radius-8 overflow-hidden border-dashed bg-neutral-50 bg-hover-neutral-200 d-flex align-items-center flex-column justify-content-center gap-1">
+                            <iconify-icon icon="solar:camera-outline" class="text-xl text-secondary-light"></iconify-icon>
+                            <span class="fw-semibold text-secondary-light">Upload Image</span>
+                            <input type="file" class="upload-file-tci-input" hidden accept="image/*">
+                        </label>
+                    </div>
+                </div> -->
+                <div class="mb-3">
+                    <label class="form-label">Buttons:</label>
+                    <div class="column-container-btn"></div>
+                    <button type="button" class="btn btn-sm btn-outline-primary-600 radius-8 mt-2 add-column-btn">
+                        Add Button
+                    </button>
+                </div>
+            </div>
+
+            <!-- Call Out Section Fields -->
+            <div class="call-out-cards-fields" style="display: none;">
+                <div class="mb-3">
+                    <label class="form-label">Call Out Section:</label>
+                    <div class="callout-container">
+                        <!-- Cards will be added here -->
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-primary-600 radius-8 mt-2 add-callout-btn">
+                        Add Call Out Card
+                    </button>
+                    <small class="text-muted d-block mt-1">Max: 8 cards allowed</small>
+                </div>
+            </div>
+        </div>
+        \`;
+
+        $('#sectionsContainer').append(sectionHtml);
+    }
+
+    // Section Type Change
+    $(document).on('change', '.section-type-select', function() {
+        const $section = $(this).closest('.section-block');
+        const sectionType = $(this).val();
+
+        $section.find('.image-with-text-fields').hide();
+        $section.find('.image-with-list-fields').hide();
+        $section.find('.heading-subheading-fields').hide();
+        $section.find('.left-heading-image-right-text-fields').hide();
+        $section.find('.right-heading-image-left-text-fields').hide();
+        $section.find('.hero-section-fields').hide();
+        $section.find('.three-column-fields').hide();
+        $section.find('.call-out-cards-fields').hide();
+
+        if (sectionType === 'image-with-text') {
+            $section.find('.image-with-text-fields').show();
+        } else if (sectionType === 'image-with-list') {
+            $section.find('.image-with-list-fields').show();
+        } else if (sectionType === 'heading-subheading') {
+            $section.find('.heading-subheading-fields').show();
+        } else if (sectionType === 'left-heading-image-right-text') {
+            $section.find('.left-heading-image-right-text-fields').show();
+        } else if (sectionType === 'right-heading-image-left-text') {
+            $section.find('.right-heading-image-left-text-fields').show();
+        } else if (sectionType === 'hero-section') {
+            $section.find('.hero-section-fields').show();
+        } else if (sectionType === 'three-column-info') {
+            $section.find('.three-column-fields').show();
+        } else if (sectionType === 'call-out-cards') {
+            $section.find('.call-out-cards-fields').show();
+            // Auto-create 3 default cards if none exist
+            const $calloutContainer = $section.find('.callout-container');
+            if ($calloutContainer.find('.callout-item').length === 0) {
+                for (let i = 1; i <= 3; i++) {
+                    const calloutHtml = `
+                    <div class="callout-item border border-neutral-200 radius-8 p-3 mb-2 bg-white">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="fw-semibold text-sm">Card #${i}</span>
+                                <span class="badge bg-secondary">Template Card</span>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-danger-600 remove-callout-btn">
+                                <iconify-icon icon="mdi:delete"></iconify-icon>
+                            </button>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label text-sm">Heading: <span class="text-danger-600">*</span></label>
+                            <input type="text" class="form-control border border-neutral-200 radius-8 callout-heading" placeholder="Call Out Card ${i}" required>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label text-sm">Paragraph:</label>
+                            <textarea class="form-control border border-neutral-200 radius-8 callout-subheading" rows="5" placeholder="Enter description here"></textarea>
+                        </div>
+                        <div>
+                            <label class="form-label text-sm">Link:</label>
+                            <input type="text" class="form-control border border-neutral-200 radius-8 callout-link" placeholder="e.g., /more">
+                        </div>
+                    </div>
+                    `;
+                    $calloutContainer.append(calloutHtml);
+                }
+            }
+        }
+    });
+    // Dynamic list items for Image with List
+    $(document).on('click', '.add-iwl-item-btn', function() {
+        const $container = $(this).siblings('.iwl-items');
+        const idx = $container.find('.iwl-item').length + 1;
+        const html = '<div class="iwl-item d-flex align-items-center gap-2 mb-2">'
+            + '<input type="text" class="form-control border border-neutral-200 radius-8 iwl-item-input" placeholder="Item #' + idx + '">'
+            + '<button type="button" class="btn btn-sm btn-danger-600 remove-iwl-item">Remove</button>'
+            + '</div>';
+        $container.append(html);
+    });
+    $(document).on('click', '.remove-iwl-item', function() { $(this).closest('.iwl-item').remove(); });
+
+    // Image uploads for new types
+    function handleUpload(inputSelector, uploadedCls, previewCls, removeBtnCls, labelCls, folder) {
+        $(document).on('change', inputSelector, function(e) {
+            if (e.target.files.length) {
+                const $section = $(this).closest('.section-block');
+                const file = e.target.files[0];
+                const $input = $(this);
+                const src = URL.createObjectURL(file);
+                $section.find(previewCls).attr('src', src);
+                $section.find(uploadedCls).removeClass('d-none');
+                $section.find(labelCls).addClass('d-none');
+                const formData = new FormData();
+                // append folder before file so multer destination can read it reliably
+                formData.append('folder', folder);
+                formData.append('file', file);
+                $.ajax({
+                    url: '/api/upload', type: 'POST', data: formData, processData: false, contentType: false,
+                    success: function(response) {
+                        if (response.success) { $input.data('uploaded', true); $input.data('serverPath', response.url); showToast('Image uploaded', 'success'); }
+                        else { showToast('Upload failed', 'error'); }
+                    },
+                    error: function(xhr) { showToast('Upload error', 'error'); }
+                });
+            }
+        });
+        $(document).on('click', removeBtnCls, function() {
+            const $section = $(this).closest('.section-block');
+            $section.find(previewCls).attr('src', '');
+            $section.find(uploadedCls).addClass('d-none');
+            $section.find(labelCls).removeClass('d-none');
+            $section.find(inputSelector).val('').data('uploaded', false).data('serverPath', '');
+        });
+    }
+    handleUpload('.upload-file-iwt-input', '.uploaded-img-iwt', '.uploaded-img-iwt__preview', '.uploaded-img-iwt__remove', '.upload-file-iwt', 'section');
+    handleUpload('.upload-file-iwl-input', '.uploaded-img-iwl', '.uploaded-img-iwl__preview', '.uploaded-img-iwl__remove', '.upload-file-iwl', 'section');
+    handleUpload('.upload-file-lhrt-input', '.uploaded-img-lhrt', '.uploaded-img-lhrt__preview', '.uploaded-img-lhrt__remove', '.upload-file-lhrt', 'section');
+    handleUpload('.upload-file-rhlt-input', '.uploaded-img-rhlt', '.uploaded-img-rhlt__preview', '.uploaded-img-rhlt__remove', '.upload-file-rhlt', 'section');
+    handleUpload('.upload-file-tci-input', '.uploaded-img-tci', '.uploaded-img-tci__preview', '.uploaded-img-tci__remove', '.upload-file-tci', 'section');
+
+
+    // Remove Section
+    $(document).on('click', '.remove-section-btn', function() {
+        $(this).closest('.section-block').remove();
+        renumberSections();
+    });
+
+    // Renumber sections after removal
+    function renumberSections() {
+        $('.section-block').each(function(index) {
+            const newNumber = index + 1;
+            $(this).attr('data-section-id', newNumber);
+            $(this).find('h6').first().text('Section #' + newNumber);
+        });
+    }
+
+    // Add CTA Button
+    $(document).on('click', '.add-cta-btn', function() {
+        const $container = $(this).siblings('.cta-container');
+        const ctaCount = $container.find('.cta-item').length + 1;
+
+        const ctaHtml = \`
+        <div class="cta-item border border-neutral-200 radius-8 p-3 mb-2 bg-white">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="fw-semibold text-sm">Button #\${ctaCount}</span>
+                <button type="button" class="btn btn-sm btn-danger-600 remove-cta-btn">
+                    <iconify-icon icon="mdi:delete"></iconify-icon>
+                </button>
+            </div>
+            <div class="mb-2">
+                <label class="form-label text-sm">Button Text:</label>
+                <input type="text" class="form-control border border-neutral-200 radius-8 cta-text"
+                    placeholder="e.g., Why join ACRM">
+            </div>
+            <div class="mb-2">
+                <label class="form-label text-sm">Button Link:</label>
+                <input type="text" class="form-control border border-neutral-200 radius-8 cta-link"
+                    placeholder="e.g., /about-us">
+            </div>
+        </div>
+        \`;
+        $container.append(ctaHtml);
+    });
+
+    // Remove CTA
+    $(document).on('click', '.remove-cta-btn', function() {
+        $(this).closest('.cta-item').remove();
+    });
+
+    // Hero Image Upload
+    $(document).on('change', '.upload-file-hero-input', function(e) {
+    if (e.target.files.length) {
+    const $section = $(this).closest('.section-block');
+    const file = e.target.files[0];
+    const $input = $(this);
+
+    // Show preview immediately
+    const src = URL.createObjectURL(file);
+    $section.find('.uploaded-img-hero__preview').attr('src', src);
+    $section.find('.uploaded-img-hero').removeClass('d-none');
+    $section.find('.upload-file-hero').addClass('d-none');
+
+    // Upload to server
+    const formData = new FormData();
+    // ensure folder is sent before file
+    formData.append('folder', 'hero');
+    formData.append('file', file);
+
+    $.ajax({
+    url: '/api/upload',
+    type: 'POST',
+    data: formData,
+    processData: false,
+    contentType: false,
+    success: function(response) {
+    if (response.success) {
+    // Store the server path
+    $input.data('uploaded', true);
+    $input.data('serverPath', response.url);
+    showToast('Image uploaded successfully', 'success');
+    } else {
+    showToast('Failed to upload image', 'error');
+    $section.find('.uploaded-img-hero').addClass('d-none');
+    $section.find('.upload-file-hero').removeClass('d-none');
+    $input.val('');
+    }
+    },
+    error: function(xhr) {
+    showToast('Error uploading image: ' + (xhr.responseJSON?.message || 'Unknown error'), 'error');
+    $section.find('.uploaded-img-hero').addClass('d-none');
+    $section.find('.upload-file-hero').removeClass('d-none');
+    $input.val('');
+    }
+    });
+    }
+    });
+
+    // Remove Hero Image
+    $(document).on('click', '.uploaded-img-hero__remove', function() {
+    const $section = $(this).closest('.section-block');
+    $section.find('.uploaded-img-hero__preview').attr('src', '');
+    $section.find('.uploaded-img-hero').addClass('d-none');
+    $section.find('.upload-file-hero').removeClass('d-none');
+    $section.find('.upload-file-hero-input').val('').data('uploaded', false).data('serverPath', '');
+    });
+
+    // Add Column
+    $(document).on('click', '.add-column-btn', function() {
+        const $container = $(this).siblings('.column-container-btn');
+        console.log($container);
+        const columnCount = $container.find('.column-item').length + 1;
+
+        const columnHtml = \`
+        <div class="column-item border border-neutral-200 radius-8 p-3 mb-2 bg-white">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="fw-semibold text-sm">Button #\${columnCount}</span>
+                <button type="button" class="btn btn-sm btn-danger-600 remove-column-btn">
+                    <iconify-icon icon="mdi:delete"></iconify-icon>
+                </button>
+            </div>
+            <!-- <div class="mb-2">
+                <label class="form-label text-sm">Title:</label>
+                <input type="text" class="form-control border border-neutral-200 radius-8 column-title"
+                    placeholder="e.g., Call Out 1">
+            </div>
+            <div class="mb-2">
+                <label class="form-label text-sm">Description:</label>
+                <textarea class="form-control border border-neutral-200 radius-8 column-description" rows="3"
+                    placeholder="Enter description"></textarea>
+            </div> -->
+            <div class="mb-2">
+                <label class="form-label text-sm">Button Text:</label>
+                <input type="text" class="form-control border border-neutral-200 radius-8 column-btn-text"
+                    placeholder="e.g., More">
+            </div>
+            <div>
+                <label class="form-label text-sm">Button Link:</label>
+                <input type="text" class="form-control border border-neutral-200 radius-8 column-btn-link"
+                    placeholder="e.g., /learn-more">
+            </div>
+        </div>
+        \`;
+        $container.append(columnHtml);
+    });
+
+    // Remove Column
+    $(document).on('click', '.remove-column-btn', function() {
+        $(this).closest('.column-item').remove();
+    });
+
+    // Add Call Out Card
+    $(document).off('click', '.add-callout-btn').on('click', '.add-callout-btn', function() {
+        const $container = $(this).siblings('.callout-container');
+        const calloutCount = $container.find('.callout-item').length;
+
+        // Max 6 cards
+        if (calloutCount >= 8) {
+            showToast('Maximum 8 Call Out Section allowed', 'warning');
+            return;
+        }
+
+        const cardNumber = calloutCount + 1;
+        const calloutHtml = \`
+        <div class="callout-item border border-neutral-200 radius-8 p-3 mb-2 bg-white">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="fw-semibold text-sm">Card #\${cardNumber}</span>
+                    <span class="badge bg-secondary">Template Card</span>
+                </div>
+                <button type="button" class="btn btn-sm btn-danger-600 remove-callout-btn">
+                    <iconify-icon icon="mdi:delete"></iconify-icon>
+                </button>
+            </div>
+            <div class="mb-2">
+                <label class="form-label text-sm">Heading: <span class="text-danger-600">*</span></label>
+                <input type="text" class="form-control border border-neutral-200 radius-8 callout-heading" placeholder="Call Out Card \${cardNumber}" required>
+            </div>
+            <div class="mb-2">
+                <label class="form-label text-sm">Paragraph:</label>
+                <textarea class="form-control border border-neutral-200 radius-8 callout-subheading" rows="5" placeholder="Enter description here"></textarea>
+            </div>
+            <div>
+                <label class="form-label text-sm">Link:</label>
+                <input type="text" class="form-control border border-neutral-200 radius-8 callout-link" placeholder="e.g., /more">
+            </div>
+        </div>
+        \`;
+        $container.append(calloutHtml);
+    });
+    $(document).on('input', '.callout-link,.column-btn-link', function() {
+        const $input = $(this);
+        const query = $input.val().trim();
+
+        if (query.length < 2) {
+            $input.next('.autocomplete-list').remove();
+            return;
+        }
+
+        $.ajax({
+            url: '/api/pages/all-pages/search',
+            data: { q: query },
+            success: function(pages) {
+            $input.next('.autocomplete-list').remove();
+
+            if (!pages || pages.length === 0) return;
+
+            const $list = $('<div class="autocomplete-list border bg-white position-absolute w-100 radius-8 shadow-sm mt-1 z-1"></div>');
+
+            pages.forEach(page => {
+                const $item = $(\`
+                <div class="autocomplete-item p-2 text-sm cursor-pointer hover:bg-neutral-100">
+                    $\{page.name} <small class="text-muted">($\{page.slug})</small>
+                </div>
+                \`);
+                const baseUrl = window.location.origin;
+
+                $item.on('click', function() {
+                $input.val(page.slug);
+                $input.val(\`$\{baseUrl}/$\{page.slug}\`);
+                $list.remove();
+                });
+
+                $list.append($item);
+            });
+
+            $input.after($list);
+            },
+            error: function(err) {
+            console.error('Autocomplete error:', err);
+            }
+        });
+    });
+
+    $(document).on('click', function(e) {
+        if (!$(e.target).closest('.callout-link, .autocomplete-list').length) {
+            $('.autocomplete-list').remove();
+        }
+    });
+    // Remove Call Out Card
+    $(document).on('click', '.remove-callout-btn', function() {
+        const $container = $(this).closest('.callout-container');
+        const calloutCount = $container.find('.callout-item').length;
+
+        // No minimum - allow deletion of all cards
+        $(this).closest('.callout-item').remove();
+        
+        // Renumber remaining cards
+        $container.find('.callout-item').each(function(index) {
+            $(this).find('.fw-semibold').text('Card #' + (index + 1));
+        });
+    });
+
+    // Form Submission
+    $('#addContentForm').on('submit', function(e) {
+        e.preventDefault();
+
+        const pageId = $('#pageId').val();
+        const status = $('#status').val();
+
+        if (!pageId) {
+            showToast('Please select a page', 'warning');
+            return;
+        }
+
+        const $sections = $('.section-block');
+        if ($sections.length === 0) {
+            showToast('Please add at least one section', 'warning');
+            return;
+        }
+
+        const sectionsData = [];
+
+        $sections.each(function() {
+            const $section = $(this);
+            const sectionType = $section.find('.section-type-select').val();
+
+            if (!sectionType) {
+                showToast('Please select a section type for all sections', 'warning');
+                return false;
+            }
+
+            const sectionData = {
+                pageId: pageId,
+                status: status,
+                sectionType: sectionType
+            };
+
+            if (sectionType === 'image-with-text') {
+                const heading = $section.find('.iwt-heading').val() || '';
+                const subheading = $section.find('.iwt-subheading').val() || '';
+                const text = $section.find('.iwt-text').val() || '';
+                const imageOnLeft = $section.find('.iwt-left').is(':checked');
+                const $imageInput = $section.find('.upload-file-iwt-input');
+                const imageSrc = $imageInput.data('uploaded') ? $imageInput.data('serverPath') : '';
+                sectionData.title = heading || 'Image with Text';
+                sectionData.customFields = { heading, subheading, richText: text, image: imageSrc, imageOnLeft };
+                sectionData.thumbnail = imageSrc;
+            } else if (sectionType === 'image-with-list') {
+                const heading = $section.find('.iwl-heading').val() || '';
+                const imageOnLeft = $section.find('.iwl-left').is(':checked');
+                const items = [];
+                $section.find('.iwl-item-input').each(function(){ const v = $(this).val(); if (v) items.push(v); });
+                const $imageInput = $section.find('.upload-file-iwl-input');
+                const imageSrc = $imageInput.data('uploaded') ? $imageInput.data('serverPath') : '';
+                sectionData.title = heading || 'Image with List';
+                sectionData.customFields = { heading, items, image: imageSrc, imageOnLeft };
+                sectionData.thumbnail = imageSrc;
+            } else if (sectionType === 'heading-subheading') {
+                const heading = $section.find('.hs-heading').val() || '';
+                const subheading = $section.find('.hs-subheading').val() || '';
+                const alignCenter = $section.find('.hs-center').is(':checked');
+                sectionData.title = heading || 'Heading';
+                sectionData.customFields = { heading, subheading, alignCenter };
+            } else if (sectionType === 'left-heading-image-right-text') {
+                const heading = $section.find('.lhrt-heading').val() || '';
+                const $imageInput = $section.find('.upload-file-lhrt-input');
+                const imageSrc = $imageInput.data('uploaded') ? $imageInput.data('serverPath') : '';
+                const rightText = $section.find('.lhrt-right-text').val() || '';
+                sectionData.title = heading || 'Section';
+                sectionData.customFields = { leftHeading: heading, leftImage: imageSrc, rightText };
+                sectionData.thumbnail = imageSrc;
+            } else if (sectionType === 'right-heading-image-left-text') {
+                const heading = $section.find('.rhlt-heading').val() || '';
+                const $imageInput = $section.find('.upload-file-rhlt-input');
+                const imageSrc = $imageInput.data('uploaded') ? $imageInput.data('serverPath') : '';
+                const leftText = $section.find('.rhlt-left-text').val() || '';
+                sectionData.title = heading || 'Section';
+                sectionData.customFields = { rightHeading: heading, rightImage: imageSrc, leftText };
+                sectionData.thumbnail = imageSrc;
+            } else if (sectionType === 'hero-section') {
+                const heading = $section.find('.hero-heading').val();
+                if (!heading) {
+                    showToast('Please enter a heading for the hero section', 'warning');
+                    return false;
+                }
+
+                const ctas = [];
+                $section.find('.cta-item').each(function() {
+                    const text = $(this).find('.cta-text').val();
+                    const link = $(this).find('.cta-link').val();
+                    const style = $(this).find('.cta-style').val() || 'primary';
+                    if (text && link) {
+                        ctas.push({ text, link, style });
+                    }
+                });
+
+                const $imageInput = $section.find('.upload-file-hero-input');
+                const imageUploaded = $imageInput.data('uploaded');
+                const imageSrc = imageUploaded ? $imageInput.data('serverPath') : '';
+
+                sectionData.title = heading;
+                sectionData.heroSection = {
+                    heading: heading,
+                    paragraph: $section.find('.hero-paragraph').val(),
+                    ctas: ctas,
+                    image: imageSrc
+                };
+            } else if (sectionType === 'three-column-info') {
+                const heading = $section.find('.tci-heading').val();
+                const subheading = $section.find('.tci-subheading').val();
+                const imageOnLeft = $section.find('.tci-image-left').is(':checked');
+                const $imageInput = $section.find('.upload-file-tci-input');
+                const imageSrc = $imageInput.data('uploaded') ? $imageInput.data('serverPath') : '';
+
+                const columns = [];
+                $section.find('.column-item').each(function() {
+                    const title = $(this).find('.column-title').val();
+                    const description = $(this).find('.column-description').val();
+                    const buttonText = $(this).find('.column-btn-text').val();
+                    const buttonLink = $(this).find('.column-btn-link').val();
+                    // if (title && description) {
+                        columns.push({ title, description, buttonText, buttonLink });
+                    // }
+                });
+
+                if (columns.length === 0) {
+                    showToast('Please add at least one info card', 'warning');
+                    return false;
+                }
+
+                sectionData.title = heading || 'Three Column Info';
+                sectionData.threeColumnInfo = {
+                    heading: heading,
+                    subheading: subheading,
+                    imageOnLeft: imageOnLeft,
+                    image: imageSrc,
+                    columns: columns
+                };
+                sectionData.thumbnail = imageSrc;
+            } else if (sectionType === 'call-out-cards') {
+                const cards = [];
+                $section.find('.callout-item').each(function() {
+                const heading = $(this).find('.callout-heading').val();
+                const subheading = $(this).find('.callout-subheading').val();
+                const link = $(this).find('.callout-link').val();
+                if (heading) {
+                cards.push({ heading, subheading, link });
+            }
+        });
+
+        if (cards.length === 0) {
+            showToast('Please add at least one call out card', 'warning');
+            return false;
+        }
+
+        if (cards.length > 6) {
+            showToast('Maximum 10 Call Out Section allowed', 'warning');
+            return false;
+        }
+
+        sectionData.title = cards[0].heading || 'Call Out Section';
+            sectionData.callOutCards = { cards: cards };
+        }
+
+        // set order based on position in container (1-based)
+        sectionData.order = $('#sectionsContainer .section-block').index($section) + 1;
+        // ensure pageId is included
+        sectionData.pageId = pageId;
+        sectionsData.push(sectionData);
+    });
+
+    if (sectionsData.length === 0) {
+    return;
+    }
+
+    console.log('Submitting sections:', sectionsData);
+
+    // Submit all sections
+    let completedRequests = 0;
+    let hasError = false;
+
+    sectionsData.forEach(function(sectionData) {
+    $.ajax({
+    url: '/api/content',
+    type: 'POST',
+    contentType: 'application/json',
+    data: JSON.stringify(sectionData),
+    success: function(response) {
+    completedRequests++;
+    if (completedRequests === sectionsData.length && !hasError) {
+    showToast('All sections created successfully!', 'success');
+    setTimeout(function() {
+    window.location.href = '/cms/content-management';
+    }, 1000);
+    }
+    },
+    error: function(xhr) {
+    hasError = true;
+    const errorMsg = xhr.responseJSON?.message || 'Unknown error';
+    showToast('Error creating section: ' + errorMsg, 'error');
+    }
+    });
+    });
+    });
+
+    // Initialize with one section
+    $(document).ready(function() {
+        addSection(1);
+    });
+    </script>
+    ` %>

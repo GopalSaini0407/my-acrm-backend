@@ -1,0 +1,14 @@
+# Server Configuration
+PORT=8080
+NODE_ENV=development
+
+# Database Configuration
+MONGODB_URI=mongodb://127.0.0.1:27017/acrm
+
+# Session Configuration
+SESSION_SECRET=your-super-secret-key-change-in-production-minimum-32-characters-for-security
+
+# Application Configuration
+APP_NAME=CRM System
+APP_URL=http://localhost:8080
+FRONTEND_URL=http://localhost:3000

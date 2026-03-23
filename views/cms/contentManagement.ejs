@@ -1,0 +1,185 @@
+<div class="card  p-0 radius-12">
+    <div class="card-header border-bottom bg-base py-16 px-24 d-flex align-items-center flex-wrap gap-3 justify-content-between">
+        <div class="d-flex align-items-center flex-wrap gap-3">
+            <form class="navbar-search">
+                <input type="text" id="contentSearch" class="bg-base h-40-px w-auto" placeholder="Search content...">
+                <iconify-icon icon="ion:search-outline" class="icon"></iconify-icon>
+            </form>
+        </div>
+        <% if (typeof canCreate === 'function' && canCreate('cms')) { %>
+        <a href="/cms/add-content-management" class="btn btn-primary text-sm btn-sm px-12 py-12 radius-8 d-flex align-items-center gap-2">
+            <iconify-icon icon="ic:baseline-plus" class="icon text-xl line-height-1"></iconify-icon>
+            Add Content
+        </a>
+        <% } %>
+    </div>
+    <div class="card-body p-24">
+        <div class="table-responsive scroll-sm">
+            <table class="table bordered-table sm-table mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Pages</th>
+                        <th scope="col">Title</th>
+                        <!-- <th scope="col">Description</th> -->
+                        <th scope="col" class="text-center">Status</th>
+                        <th scope="col" class="text-center">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="contentTableBody">
+                    <% if (typeof contents !== 'undefined' && contents.length > 0) { %>
+                        <% contents.forEach(groupedContent => { %>
+                            <tr data-page-id="<%= groupedContent.page ? groupedContent.page._id : 'N/A' %>">
+                                <td><%= groupedContent.page ? groupedContent.page.name : 'N/A' %></td>
+                                <td class="title-table">
+                                    <% groupedContent.sections.forEach((section, index) => { %>
+                                        <%= section.title %><%= index < groupedContent.sections.length - 1 ? ', ' : '' %>
+                                    <% }) %>
+                                </td>
+                                <td class="text-center">
+                                    <% if (groupedContent.status === 'active') { %>
+                                        <span class="bg-success-focus text-success-600 border border-success-main px-24 py-4 radius-4 fw-medium text-sm">Active</span>
+                                    <% } else { %>
+                                        <span class="bg-neutral-200 text-neutral-600 border border-neutral-400 px-24 py-4 radius-4 fw-medium text-sm">Inactive</span>
+                                    <% } %>
+                                </td>
+                                <td class="text-center">
+                                    <div class="d-flex align-items-center gap-10 justify-content-center">
+                                        <% if (typeof canUpdate === 'function' && canUpdate('cms')) { %>
+                                        <a href="/cms/edit-content-management/<%= groupedContent.page._id %>" class="bg-success-focus text-success-600 bg-hover-success-200 fw-medium w-40-px h-40-px d-flex justify-content-center align-items-center rounded-circle">
+                                            <iconify-icon icon="lucide:edit" class="menu-icon"></iconify-icon>
+                                        </a>
+                                        <% } else { %>
+                                        <a href="/cms/edit-content-management/<%= groupedContent.page._id %>" class="bg-success-focus text-success-600 bg-hover-success-200 fw-medium w-40-px h-40-px d-flex justify-content-center align-items-center rounded-circle">
+                                            <iconify-icon icon="lucide:edit" class="menu-icon"></iconify-icon>
+                                        </a>
+                                        <% } %>
+                                        <% if (typeof canDelete === 'function' && canDelete('cms')) { %>
+                                        <button type="button" class="delete-page-content-btn bg-danger-focus bg-hover-danger-200 text-danger-600 fw-medium w-40-px h-40-px d-flex justify-content-center align-items-center rounded-circle" data-page-id="<%= groupedContent.page ? groupedContent.page._id : '' %>">
+                                            <iconify-icon icon="fluent:delete-24-regular" class="menu-icon"></iconify-icon>
+                                        </button>
+                                        <% } else { %>
+                                        <button type="button" class="delete-page-content-btn bg-danger-focus bg-hover-danger-200 text-danger-600 fw-medium w-40-px h-40-px d-flex justify-content-center align-items-center rounded-circle" data-page-id="<%= groupedContent.page ? groupedContent.page._id : '' %>">
+                                            <iconify-icon icon="fluent:delete-24-regular" class="menu-icon"></iconify-icon>
+                                        </button>
+                                        <% } %>
+                                    </div>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    <% } else { %>
+                        <tr>
+                            <td colspan="4" class="text-center">No content found. Add content to your pages!</td>
+                        </tr>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mt-24">
+             <!-- <span>Showing 1 to 10 of 12 entries</span> -->
+            <ul class="pagination d-flex flex-wrap align-items-center gap-2 justify-content-center">
+                <li class="page-item">
+                    <a class="page-link bg-neutral-300 text-secondary-light fw-semibold radius-8 border-0 d-flex align-items-center justify-content-center h-32-px w-32-px text-md" href="javascript:void(0)">
+                        <iconify-icon icon="ep:d-arrow-left" class=""></iconify-icon>
+                    </a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link text-secondary-light fw-semibold radius-8 border-0 d-flex align-items-center justify-content-center h-32-px w-32-px text-md bg-primary-600 text-white" href="javascript:void(0)">1</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link bg-neutral-300 text-secondary-light fw-semibold radius-8 border-0 d-flex align-items-center justify-content-center h-32-px w-32-px" href="javascript:void(0)">2</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link bg-neutral-300 text-secondary-light fw-semibold radius-8 border-0 d-flex align-items-center justify-content-center h-32-px w-32-px text-md" href="javascript:void(0)">3</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link bg-neutral-300 text-secondary-light fw-semibold radius-8 border-0 d-flex align-items-center justify-content-center h-32-px w-32-px text-md" href="javascript:void(0)">4</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link bg-neutral-300 text-secondary-light fw-semibold radius-8 border-0 d-flex align-items-center justify-content-center h-32-px w-32-px text-md" href="javascript:void(0)">5</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link bg-neutral-300 text-secondary-light fw-semibold radius-8 border-0 d-flex align-items-center justify-content-center h-32-px w-32-px text-md" href="javascript:void(0)">
+                        <iconify-icon icon="ep:d-arrow-right" class=""></iconify-icon>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+
+<% script = `
+<script>
+    // Search functionality
+    $('#contentSearch').on('keyup', function() {
+        const searchValue = $(this).val().toLowerCase();
+
+        $('#contentTableBody tr').each(function() {
+            const row = $(this);
+            const pageName = row.find('td:eq(0)').text().toLowerCase();
+            const title = row.find('td:eq(1)').text().toLowerCase();
+            const description = row.find('td:eq(2)').text().toLowerCase();
+
+            if (pageName.includes(searchValue) || title.includes(searchValue) || description.includes(searchValue)) {
+                row.show();
+            } else {
+                row.hide();
+            }
+        });
+    });
+
+    // Delete all content for a page
+    $(document).on('click', '.delete-page-content-btn', function () {
+        const pageId = $(this).data('page-id');
+        const row = $(this).closest('tr');
+
+        Swal.fire({
+            title: 'Are you sure?',
+            text: "You want to delete all content sections for this page? This action cannot be undone!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Yes, delete it!',
+            cancelButtonText: 'Cancel'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    url: '/api/content/page/' + pageId,
+                    type: 'DELETE',
+                    success: function(response) {
+                        if (response.success) {
+                            Swal.fire(
+                                'Deleted!',
+                                'All content sections have been deleted.',
+                                'success'
+                            );
+                            row.fadeOut(300, function() {
+                                $(this).remove();
+                                // Check if table is empty
+                                if ($('#contentTableBody tr').length === 0) {
+                                    $('#contentTableBody').html('<tr><td colspan="4" class="text-center">No content found. Add content to your pages!</td></tr>');
+                                }
+                            });
+                        } else {
+                            Swal.fire(
+                                'Error!',
+                                response.message || 'Failed to delete content',
+                                'error'
+                            );
+                        }
+                    },
+                    error: function(xhr) {
+                        Swal.fire(
+                            'Error!',
+                            xhr.responseJSON?.message || 'Unknown error occurred',
+                            'error'
+                        );
+                    }
+                });
+            }
+        });
+    });
+</script>
+` %>

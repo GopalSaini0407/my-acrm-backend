@@ -1,0 +1,234 @@
+<div class="card h-100 p-0 radius-12">
+    <div class="card-header border-bottom bg-base py-16 px-24 d-flex align-items-center flex-wrap gap-3 justify-content-between">
+        <div class="d-flex align-items-center flex-wrap gap-3">
+            <form class="navbar-search">
+                <input type="text" id="seoSearch" class="bg-base h-40-px w-auto" name="search" placeholder="Search by page name or meta title">
+                <iconify-icon icon="ion:search-outline" class="icon"></iconify-icon>
+            </form>
+        </div>
+        <a href="/seo/add-seo-content" class="btn btn-primary btn-sm d-flex align-items-center gap-1">
+            <iconify-icon icon="ic:baseline-plus" class="icon text-xl line-height-1"></iconify-icon>
+            Add SEO Content
+        </a>
+    </div>
+    <div class="card-body p-24">
+        <div class="table-responsive scroll-sm">
+            <!-- <table class="table bordered-table sm-table mb-0"> -->
+            <table class="table custom-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Page</th>
+                        <th scope="col">Meta Title</th>
+                        <!-- <th scope="col">Alt Tags</th> -->
+                        <th scope="col">Canonical Tags</th>
+                        <th scope="col">Meta Description</th>
+                        <th scope="col" class="text-center">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="seoTableBody">
+                    <% if (seoRecords && seoRecords.length > 0) { %>
+                        <% seoRecords.forEach(function(seo) { %>
+                        <tr data-seo-id="<%= seo._id %>">
+                            <td><%= seo.page ? seo.page.name : 'N/A' %></td>
+                            <td class="title-table"><%= seo.metaTitle %></td>
+                            <td><%= seo.canonicalUrl || (seo.page ? seo.page.path : 'N/A') %></td>
+                            <td class="desc-table"><%= seo.metaDescription %></td>
+                            <td class="text-center">
+                                <div class="d-flex align-items-center gap-10 justify-content-center">
+                                    <a href="/seo/edit-seo-content/<%= seo._id %>" class="btn btn-sm btn-outline-secondary">
+                                        <!-- <iconify-icon icon="lucide:edit" class="menu-icon"></iconify-icon> -->
+                                        <iconify-icon icon="material-symbols:edit-outline"></iconify-icon>
+                                    </a>
+                                    <button type="button" class="delete-seo-btn btn btn-sm btn-outline-danger" data-seo-id="<%= seo._id %>">
+                                        <!-- <iconify-icon icon="fluent:delete-24-regular" class="menu-icon"></iconify-icon> -->
+                                        <iconify-icon icon="material-symbols:delete-outline"></iconify-icon>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <% }); %>
+                    <% } else { %>
+                        <tr>
+                            <td colspan="5" class="text-center py-5">
+                                <p class="text-secondary-light mb-0">No SEO records found. Click "Add Seo Content" to create one.</p>
+                            </td>
+                        </tr>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mt-24">
+             <!-- <span>Showing 1 to 10 of 12 entries</span> -->
+            <ul class="pagination d-flex flex-wrap align-items-center gap-2 justify-content-center">
+                <li class="page-item">
+                    <a class="page-link bg-neutral-300 text-secondary-light fw-semibold radius-8 border-0 d-flex align-items-center justify-content-center h-32-px w-32-px text-md" href="javascript:void(0)">
+                        <iconify-icon icon="ep:d-arrow-left" class=""></iconify-icon>
+                    </a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link text-secondary-light fw-semibold radius-8 border-0 d-flex align-items-center justify-content-center h-32-px w-32-px text-md bg-primary-600 text-white" href="javascript:void(0)">1</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link bg-neutral-300 text-secondary-light fw-semibold radius-8 border-0 d-flex align-items-center justify-content-center h-32-px w-32-px" href="javascript:void(0)">2</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link bg-neutral-300 text-secondary-light fw-semibold radius-8 border-0 d-flex align-items-center justify-content-center h-32-px w-32-px text-md" href="javascript:void(0)">3</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link bg-neutral-300 text-secondary-light fw-semibold radius-8 border-0 d-flex align-items-center justify-content-center h-32-px w-32-px text-md" href="javascript:void(0)">4</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link bg-neutral-300 text-secondary-light fw-semibold radius-8 border-0 d-flex align-items-center justify-content-center h-32-px w-32-px text-md" href="javascript:void(0)">5</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link bg-neutral-300 text-secondary-light fw-semibold radius-8 border-0 d-flex align-items-center justify-content-center h-32-px w-32-px text-md" href="javascript:void(0)">
+                        <iconify-icon icon="ep:d-arrow-right" class=""></iconify-icon>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<% script = `
+<!-- SweetAlert2 CSS and JS -->
+<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.7.32/dist/sweetalert2.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.7.32/dist/sweetalert2.all.min.js"></script>
+
+<script>
+    // Toast notification function
+    function showToast(message, type = 'info') {
+        const existingToasts = document.querySelectorAll('.custom-toast');
+        existingToasts.forEach(toast => toast.remove());
+
+        const toast = document.createElement('div');
+        const alertType = type === 'error' ? 'danger' : type === 'success' ? 'success' : 'info';
+        toast.className = 'alert alert-' + alertType + ' position-fixed shadow-lg custom-toast';
+        toast.style.cssText = 'top: 80px; right: 20px; z-index: 999999; min-width: 400px; max-width: 600px; border-radius: 12px; font-size: 16px; padding: 20px; border: 2px solid;';
+
+        if (type === 'success') {
+            toast.style.borderColor = '#28a745';
+            toast.style.backgroundColor = '#d4edda';
+            toast.style.color = '#155724';
+        } else if (type === 'error') {
+            toast.style.borderColor = '#dc3545';
+            toast.style.backgroundColor = '#f8d7da';
+            toast.style.color = '#721c24';
+        }
+
+        const iconEmoji = type === 'error' ? '❌' : type === 'success' ? '✅' : 'ℹ️';
+        toast.innerHTML = '<div class="d-flex align-items-center">' +
+            '<span style="font-size: 24px; margin-right: 12px;">' + iconEmoji + '</span>' +
+            '<span style="font-weight: 600; flex-grow: 1;">' + message + '</span>' +
+            '<button type="button" style="background: none; border: none; font-size: 20px; cursor: pointer; margin-left: 10px;" onclick="this.parentElement.parentElement.remove()">×</button>' +
+            '</div>';
+
+        document.body.appendChild(toast);
+
+        toast.style.transform = 'translateX(100%)';
+        toast.style.transition = 'transform 0.3s ease-out';
+        setTimeout(() => {
+            toast.style.transform = 'translateX(0)';
+        }, 10);
+
+        const duration = type === 'success' ? 4000 : 6000;
+        setTimeout(() => {
+            if (toast.parentElement) {
+                toast.style.transform = 'translateX(100%)';
+                setTimeout(() => toast.remove(), 300);
+            }
+        }, duration);
+    }
+
+    // Search functionality
+    $('#seoSearch').on('keyup', function() {
+        const searchValue = $(this).val().toLowerCase();
+
+        $('#seoTableBody tr').each(function() {
+            const pageName = $(this).find('td:eq(0)').text().toLowerCase();
+            const metaTitle = $(this).find('td:eq(1)').text().toLowerCase();
+
+            if (pageName.includes(searchValue) || metaTitle.includes(searchValue)) {
+                $(this).show();
+            } else {
+                $(this).hide();
+            }
+        });
+
+        // Show "no results" message if all rows are hidden
+        const visibleRows = $('#seoTableBody tr:visible').length;
+        if (visibleRows === 0) {
+            if ($('#seoTableBody .no-results-row').length === 0) {
+                $('#seoTableBody').append(\`
+                    <tr class="no-results-row">
+                        <td colspan="5" class="text-center py-5">
+                            <p class="text-secondary-light mb-0">No SEO records found matching your search.</p>
+                        </td>
+                    </tr>
+                \`);
+            }
+        } else {
+            $('#seoTableBody .no-results-row').remove();
+        }
+    });
+
+    // Delete SEO record with SweetAlert
+    $('.delete-seo-btn').on('click', async function () {
+        const seoId = $(this).data('seo-id');
+        const row = $(this).closest('tr');
+        const pageName = row.find('td:first').text();
+
+        // Show SweetAlert confirmation
+        Swal.fire({
+            title: 'Are you sure?',
+            text: 'Do you want to delete the SEO record for "' + pageName + '"?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Yes, delete it!',
+            cancelButtonText: 'Cancel',
+            reverseButtons: true
+        }).then(async (result) => {
+            if (result.isConfirmed) {
+                try {
+                    const response = await fetch(\`/api/seo/\${seoId}\`, {
+                        method: 'DELETE',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        }
+                    });
+
+                    const apiResult = await response.json();
+
+                    if (apiResult.success) {
+                        row.fadeOut(300, function() {
+                            $(this).remove();
+
+                            // Check if table is empty
+                            if ($('#seoTableBody tr').length === 0) {
+                                $('#seoTableBody').html(\`
+                                    <tr>
+                                        <td colspan="5" class="text-center py-5">
+                                            <p class="text-secondary-light mb-0">No SEO records found. Click "Add SEO" to create one.</p>
+                                        </td>
+                                    </tr>
+                                \`);
+                            }
+                        });
+
+                        // Show success toast
+                        showToast('SEO record deleted successfully!', 'success');
+                    } else {
+                        showToast(apiResult.message || 'Failed to delete SEO record', 'error');
+                    }
+                } catch (error) {
+                    console.error('Error deleting SEO record:', error);
+                    showToast('An error occurred while deleting the SEO record', 'error');
+                }
+            }
+        });
+    });
+</script>
+` %>
